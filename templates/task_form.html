@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="glass-panel" style="max-width: 600px; margin: 0 auto;">
+    <h2 style="margin-bottom: 2rem;">
+        {% if task %}Редактирование задачи #{{ task.id }}{% else %}Создание новой задачи{% endif %}
+    </h2>
+
+    <form class="edit-form" method="post" action="{% if task %}/task/{{ task.id }}/edit{% else %}/task/new{% endif %}">
+
+        <!-- При редактировании ФТ2 ограничивает набор редактируемых полей: описание, дедлайн, исполнитель -->
+
+        {% if not task %}
+        <div class="form-group" style="width: 100%;">
+            <label for="title">Название задачи (Обязательно)</label>
+            <input type="text" id="title" name="title" required>
+        </div>
+
+        <div class="form-group" style="width: 100%;">
+            <label for="priority">Приоритет</label>
+            <select id="priority" name="priority" required>
+                <option value="Высокий">Высокий</option>
+                <option selected value="Средний">Средний</option>
+                <option value="Низкий">Низкий</option>
+            </select>
+        </div>
+        {% else %}
+        <!-- Если редактируем, покажем заголовок для понимания, что мы меняем -->
+        <div style="margin-bottom: 1rem; width: 100%;">
+            <p><strong>Заголовок:</strong> {{ task.title }}</p>
+            <p><strong>Приоритет:</strong> {{ task.priority }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Эти поля разрешено редактировать по ФТ2 (Исполнитель, Дедлайн, Описание) -->
+        <div class="form-group" style="width: 100%;">
+            <label for="assignee">ФИО Исполнителя</label>
+            <input type="text" id="assignee" name="assignee" required value="{{ task.assignee if task else '' }}">
+        </div>
+
+        <div class="form-group" style="width: 100%;">
+            <label for="deadline">Дедлайн (Опционально)</label>
+            <!-- value format: YYYY-MM-DDTHH:MM -->
+            <input type="datetime-local" id="deadline" name="deadline"
+                value="{% if task and task.deadline %}{{ task.deadline.strftime('%Y-%m-%dT%H:%M') }}{% endif %}">
+        </div>
+
+        <div class="form-group" style="width: 100%; margin-bottom: 1rem;">
+            <label for="description">Описание задачи</label>
+            <textarea id="description" name="description">{{ task.description if task else '' }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+            {% if task %}Сохранить изменения{% else %}Создать задачу{% endif %}
+        </button>
+        <a href="/" class="btn btn-outline" style="width: 100%; margin-top: 0.5rem; text-align: center;">Отмена</a>
+    </form>
+</div>
+{% endblock %}

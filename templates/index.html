@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="glass-panel">
+    <h2 style="margin-bottom: 1.5rem;">Список задач</h2>
+
+    <!-- ФТ5: поиск и фильтрация -->
+    <form class="filter-form" method="get" action="/">
+        <div class="form-group">
+            <label for="search">Поиск</label>
+            <input type="text" id="search" name="search" value="{{ search }}" placeholder="Название, ФИО, Описание...">
+        </div>
+
+        <div class="form-group">
+            <label for="status_filter">Статус</label>
+            <select id="status_filter" name="status_filter">
+                <option value="">Все статусы</option>
+                {% for st in statuses %}
+                <option value="{{ st }}" {% if status_filter==st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="priority_filter">Приоритет</label>
+            <select id="priority_filter" name="priority_filter">
+                <option value="">Любой</option>
+                {% for pr in priorities %}
+                <option value="{{ pr }}" {% if priority_filter==pr %}selected{% endif %}>{{ pr }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Поиск</button>
+        <a href="/" class="btn btn-outline">Сбросить</a>
+    </form>
+</div>
+
+<div class="tasks-grid">
+    {% for task in tasks %}
+    <div class="task-card">
+        <div class="task-header">
+            <div>
+                <div class="task-title">#{{ task.id }} {{ task.title }}</div>
+                <span
+                    class="priority-badge priority-{% if task.priority == 'Высокий' %}high{% elif task.priority == 'Средний' %}med{% else %}low{% endif %}">
+                    🔥 Приоритет: {{ task.priority }}
+                </span>
+            </div>
+
+            {% set badge_class = "badge-pending" %}
+            {% if task.status == "Выполнена" %}{% set badge_class = "badge-completed" %}{% endif %}
+            {% if task.status == "В архиве" %}{% set badge_class = "badge-archived" %}{% endif %}
+            <span class="badge {{ badge_class }}">{{ task.status }}</span>
+        </div>
+
+        <div class="task-meta">
+            <span><strong>👤 Исполнитель:</strong> {{ task.assignee }}</span>
+            <span><strong>📅 Дедлайн:</strong> {{ task.deadline|datetime or "Нет" }}</span>
+            <span><strong>⏱ Создан:</strong> {{ task.created_at|datetime }}</span>
+            {% if task.resolved_at %}
+            <span><strong>✅ Выполнено:</strong> {{ task.resolved_at|datetime }}</span>
+            {% endif %}
+        </div>
+
+        <div class="task-body">
+            {{ task.description or "Нет описания" }}
+        </div>
+
+        <div class="task-actions">
+            <!-- ФТ2: Редактировать -->
+            <a href="/task/{{ task.id }}/edit" class="btn btn-sm btn-outline">✏️ Ред.</a>
+
+            <!-- ФТ6: Отметить выполненной -->
+            {% if task.status != 'Выполнена' and task.status != 'В архиве' %}
+            <form action="/task/{{ task.id }}/complete" method="post">
+                <button type="submit" class="btn btn-sm btn-success">✅ Выполнить</button>
+            </form>
+            {% endif %}
+
+            <!-- ФТ3: Архивировать (только если выполнена) -->
+            {% if task.status == 'Выполнена' %}
+            <form action="/task/{{ task.id }}/archive" method="post">
+                <button type="submit" class="btn btn-sm btn-outline">📁 В архив</button>
+            </form>
+            {% endif %}
+
+            <!-- ФТ4: Удалить -->
+            <form action="/task/{{ task.id }}/delete" method="post" onsubmit="return confirm('Точно удалить?');">
+                <button type="submit" class="btn btn-sm btn-danger">🗑 Удалить</button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="glass-panel" style="grid-column: 1 / -1; text-align: center;">
+        <p>Задач не найдено. <br><br> <a href="/task/new" class="btn btn-primary">Создать первую!</a></p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

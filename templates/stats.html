@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="glass-panel">
+    <h2 style="margin-bottom: 2rem;">📊 Статистика отеля</h2>
+
+    <div class="stats-grid">
+        <!-- Статусы -->
+        <div class="stat-card glass-panel" style="margin-bottom: 0;">
+            <div class="stat-label">Всего по статусам</div>
+            {% for st in status_counts %}
+            <div style="margin-top: 1rem; text-align: left; display: flex; justify-content: space-between;">
+                <b>{{ st.status }}</b>
+                <span>{{ st.count_1 }} шт.</span>
+            </div>
+            {% endfor %}
+            {% if not status_counts %}
+            <p style="margin-top: 1rem; color: #8b949e;">Нет задач</p>
+            {% endif %}
+        </div>
+
+        <!-- Дедлайны -->
+        <div class="stat-card glass-panel" style="margin-bottom: 0;">
+            <div class="stat-label">Дедлайны (ожидающие задачи)</div>
+            <div
+                style="margin-top: 1rem; text-align: left; display: flex; justify-content: space-between; color: var(--danger);">
+                <b>❌ Просрочены</b>
+                <span>{{ deadline_stats.overdue }} шт.</span>
+            </div>
+            <div
+                style="margin-top: 0.5rem; text-align: left; display: flex; justify-content: space-between; color: var(--success);">
+                <b>✅ В срок</b>
+                <span>{{ deadline_stats.on_time }} шт.</span>
+            </div>
+            <div
+                style="margin-top: 0.5rem; text-align: left; display: flex; justify-content: space-between; color: #8b949e;">
+                <b>Без дедлайна</b>
+                <span>{{ deadline_stats.no_deadline }} шт.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Решенные -->
+    <h3 style="margin-bottom: 1rem;">🕒 Последние выполненные / архивные</h3>
+    {% if recently_resolved %}
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 2px solid var(--glass-border);">
+                    <th style="padding: 1rem;">ID</th>
+                    <th style="padding: 1rem;">Название</th>
+                    <th style="padding: 1rem;">Статус</th>
+                    <th style="padding: 1rem;">Фактически решена</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in recently_resolved %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td style="padding: 1rem; color: var(--accent);">#{{ task.id }}</td>
+                    <td style="padding: 1rem; font-weight: 500;">{{ task.title }}</td>
+                    <td style="padding: 1rem;">{{ task.status }}</td>
+                    <td style="padding: 1rem; color: #8b949e;">{{ task.resolved_at|datetime }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: #8b949e;">Нет решенных задач.</p>
+    {% endif %}
+
+</div>
+{% endblock %}
